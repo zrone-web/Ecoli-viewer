@@ -2,80 +2,115 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<title>Ecoli viewer</title>
+<title>E. coli CFT073 Viewer</title>
 
 <style>
 body {
     font-family: Arial;
+    background: #f4f6f8;
+    display: flex;
+}
+
+.left {
+    width: 40%;
     text-align: center;
-    background: #f5f5f5;
 }
 
 .circle {
     position: relative;
-    width: 300px;
-    height: 300px;
-    border: 2px solid black;
+    width: 350px;
+    height: 350px;
+    border: 2px solid #333;
     border-radius: 50%;
     margin: 50px auto;
 }
 
 .gene {
     position: absolute;
-    width: 20px;
-    height: 20px;
-    background: red;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
     cursor: pointer;
 }
 
-#infoBox {
-    background: white;
-    padding: 15px;
-    margin: 20px auto;
+.right {
     width: 60%;
-    border-radius: 10px;
+    padding: 20px;
+    background: white;
 }
+
+.seq {
+    font-family: monospace;
+    max-height: 200px;
+    overflow-y: scroll;
+    background: #eee;
+    padding: 10px;
+}
+
 </style>
 </head>
 
 <body>
 
-<h2>Ecoli viewer</h2>
+<div class="left">
+    <h2>E. coli CFT073</h2>
 
-<div class="circle">
-    <div class="gene" style="top:40px; left:140px;" onclick="showGene('fimH')"></div>
-    <div class="gene" style="top:140px; left:260px;" onclick="showGene('hlyA')"></div>
-    <div class="gene" style="top:220px; left:80px;" onclick="showGene('iutA')"></div>
+    <div class="circle">
+        <div class="gene" style="top:40px; left:150px; background:purple;" onclick="showGene('fimH')"></div>
+        <div class="gene" style="top:160px; left:300px; background:blue;" onclick="showGene('hlyA')"></div>
+        <div class="gene" style="top:250px; left:100px; background:green;" onclick="showGene('iutA')"></div>
+    </div>
+
+    <p>點擊基因查看詳細資訊</p>
 </div>
 
-<div id="infoBox">
-點擊紅點查看基因
+<div class="right" id="info">
+請點擊左側基因
 </div>
 
 <script>
-function showGene(name) {
-    const data = {
-        fimH: {
-            function: "黏附因子",
-            seq: "ATGAAAAAAATTTTTGGGGCCC"
-        },
-        hlyA: {
-            function: "毒素",
-            seq: "ATGCGCGCGTTTAAAACCCGGG"
-        },
-        iutA: {
-            function: "鐵吸收",
-            seq: "ATGTTTGGGCCCAAATTTGGG"
-        }
-    };
+const genes = {
+    fimH: {
+        name: "fimH",
+        type: "Adhesion",
+        location: "536158 - 537488",
+        length: "1331 bp",
+        function: "Type 1 fimbrial adhesion",
+        seq: "ATGAAAAAAATTTTTGGGCCCGGGTTTAAACCCGGGATGCGTGGGTTTAAAGGGCCC".repeat(10)
+    },
 
-    const g = data[name];
+    hlyA: {
+        name: "hlyA",
+        type: "Toxin",
+        location: "1000000 - 1005000",
+        length: "5000 bp",
+        function: "Hemolysin toxin",
+        seq: "ATGCGTGGGTTTAAACCCGGGTTTAAACCCGGGATGCGTGGGTTTAAACCCGGG".repeat(10)
+    },
 
-    document.getElementById("infoBox").innerHTML =
-        "<h3>" + name + "</h3>" +
-        "<p>功能：" + g.function + "</p>" +
-        "<p>DNA：" + g.seq + "</p>";
+    iutA: {
+        name: "iutA",
+        type: "Iron acquisition",
+        location: "2000000 - 2003000",
+        length: "3000 bp",
+        function: "Iron uptake receptor",
+        seq: "ATGTTTGGGCCCAAATTTGGGCCCAAATTTGGGCCCAAATTTGGG".repeat(10)
+    }
+};
+
+function showGene(g) {
+    let gene = genes[g];
+
+    document.getElementById("info").innerHTML = `
+        <h2>${gene.name}</h2>
+        <p><b>類型：</b>${gene.type}</p>
+        <p><b>位置：</b>${gene.location}</p>
+        <p><b>長度：</b>${gene.length}</p>
+        <p><b>功能：</b>${gene.function}</p>
+
+        <h3>DNA序列</h3>
+        <div class="seq">${gene.seq}</div>
+    `;
 }
 </script>
 
